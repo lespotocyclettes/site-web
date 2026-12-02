@@ -1,0 +1,187 @@
+import { defineUserScript } from "../lib/runUserScripts.ts";
+import { waitQuerySelector } from "../lib/watchSelector.ts";
+
+// La boîte à outils de Paheko, définie dans son fichier global.js.
+declare const g: {
+	current_list_input: Element | null;
+	inputListSelected: (value: string, label: string) => void;
+};
+
+// `id` est l'identifiant interne de Paheko, le même en préprod et en prod.
+const GOODS_SALES_ACCOUNT = {
+	id: "435",
+	label: "707 — Ventes de marchandises",
+};
+
+// Le projet se choisit à la première saisie : ce navigateur le repropose ensuite.
+const LAST_PROJECT_KEY = "preferences:transactions:id_project";
+
+const SELECTORS = {
+	checkedType: '[name="type"]:checked',
+	incomeType: '[name="type"][value="1"]',
+	incomeFieldset: 'fieldset[data-types="t1"]',
+	incomeAccountButton: '[data-caption="Type de recette"]',
+	project: '[name="id_project"]',
+	projectLabel: 'label[for="f_id_project"]',
+	reference: '[name="reference"]',
+	referenceLabel: 'label[for="f_reference"]',
+	referenceHelp: "#help_f_reference",
+};
+
+/*
+ * Réduit le temps de saisie d'une écriture et le risque d'erreur : préremplit le formulaire
+ * et replie ce qui sert rarement.
+ */
+export default defineUserScript({
+	name: "compta-3000",
+	match: (url) => url.pathname === "/admin/acc/transactions/new.php",
+	async run() {
+		const isPrefilled = document.querySelector(SELECTORS.checkedType) !== null;
+		if (isPrefilled) return;
+
+		await waitForPahekoInit();
+		await selectIncomeType();
+		optionally(collapseTypes);
+		optionally(collapseReference);
+		optionally(collapseOptionalDetails);
+		selectIncomeAccount(GOODS_SALES_ACCOUNT);
+		optionally(requireProject);
+		optionally(fillProject);
+		optionally(rememberProjectOnSubmit);
+	},
+});
+
+/*
+ * `data-disabled` ne veut pas dire « désactivé » : Paheko y note l'état d'origine du bouton
+ * quand il masque son bloc. Il le fait juste après avoir branché les radios : avant, cocher
+ * « Recette » n'aurait aucun effet.
+ */
+async function waitForPahekoInit() {
+	(await waitQuerySelector(
+		document,
+		`${SELECTORS.incomeAccountButton}[data-disabled]`,
+	)) ?? fail("Paheko n'a pas initialisé le formulaire");
+}
+
+async function selectIncomeType() {
+	const incomeType = getElement<HTMLInputElement>(SELECTORS.incomeType);
+	incomeType.click();
+
+	(await waitQuerySelector(
+		document,
+		`${SELECTORS.incomeFieldset}:not(.hidden)`,
+	)) ?? fail("le bloc « Recette » est resté masqué");
+}
+
+/** Remplit le compte comme le ferait la fenêtre « Sélectionner » de Paheko, sans l'ouvrir. */
+function selectIncomeAccount(account: { id: string; label: string }) {
+	const button = getElement(SELECTORS.incomeAccountButton);
+
+	g.current_list_input = button.parentElement;
+	g.inputListSelected(account.id, account.label);
+}
+
+function collapseTypes() {
+	const fieldset =
+		getElement(SELECTORS.incomeType).closest("fieldset") ??
+		fail("bloc des types introuvable");
+
+	collapse([fieldset], "Changer de type d'écriture");
+}
+
+function collapseReference() {
+	const term =
+		getElement(SELECTORS.referenceLabel).closest("dt") ??
+		fail("libellé du numéro de pièce introuvable");
+	const field =
+		getElement(SELECTORS.reference).closest("dd") ??
+		fail("champ du numéro de pièce introuvable");
+	const help = getElement(SELECTORS.referenceHelp);
+
+	collapse([term, field, help], "Numéro de pièce comptable");
+}
+
+/** Replie le bloc « Détails facultatifs », sauf la liste qui contient le projet. */
+function collapseOptionalDetails() {
+	const projectList =
+		getElement(SELECTORS.project).closest("dl") ??
+		fail("liste du projet introuvable");
+	const fieldset =
+		projectList.closest("fieldset") ??
+		fail("bloc des détails facultatifs introuvable");
+
+	const [firstList, ...otherLists] = [
+		...fieldset.querySelectorAll("dl"),
+	].filter((list) => list !== projectList);
+	if (!firstList) fail("aucun détail facultatif à replier");
+
+	collapse([firstList, ...otherLists], "Paiement, membres, remarques…");
+}
+
+function requireProject() {
+	const select = getElement<HTMLSelectElement>(SELECTORS.project);
+	select.required = true;
+
+	const optionalMention =
+		getElement(SELECTORS.projectLabel).parentElement?.querySelector("i") ??
+		fail("mention « (facultatif) » du projet introuvable");
+
+	// La même mention que Paheko met à côté de ses champs obligatoires.
+	const requiredMention = document.createElement("b");
+	requiredMention.title = "Champ obligatoire";
+	requiredMention.textContent = "(obligatoire)";
+	optionalMention.replaceWith(requiredMention);
+
+	// Paheko l'intitule « Détails facultatifs », ce qui n'est plus vrai.
+	const legend =
+		select.closest("fieldset")?.querySelector("legend") ??
+		fail("titre du bloc du projet introuvable");
+	legend.textContent = "Détails";
+}
+
+/** Choisit le dernier projet enregistré depuis ce navigateur, s'il y en a un. */
+function fillProject() {
+	const select = getElement<HTMLSelectElement>(SELECTORS.project);
+	if (select.value) return;
+
+	const lastProjectId = localStorage.getItem(LAST_PROJECT_KEY);
+	if (lastProjectId) {
+		select.value = lastProjectId;
+	}
+}
+
+function rememberProjectOnSubmit() {
+	const select = getElement<HTMLSelectElement>(SELECTORS.project);
+	const form = select.form ?? fail("formulaire introuvable");
+
+	form.addEventListener("submit", () => {
+		if (select.value) localStorage.setItem(LAST_PROJECT_KEY, select.value);
+	});
+}
+
+/** Lance une étape de confort : si elle échoue, les suivantes continuent. */
+function optionally(step: () => void) {
+	try {
+		step();
+	} catch (error) {
+		console.warn(`[poto] compta-3000, étape ${step.name} ignorée :`, error);
+	}
+}
+
+/** Replie des éléments voisins sous un titre, à la place du premier. */
+function collapse(elements: [Element, ...Element[]], title: string) {
+	const summary = document.createElement("summary");
+	summary.textContent = title;
+
+	const details = document.createElement("details");
+	elements[0].before(details);
+	details.append(summary, ...elements);
+}
+
+function getElement<T extends Element = Element>(selector: string): T {
+	return document.querySelector<T>(selector) ?? fail(`${selector} introuvable`);
+}
+
+function fail(message: string): never {
+	throw new Error(message);
+}

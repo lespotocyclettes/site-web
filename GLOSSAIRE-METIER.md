@@ -225,6 +225,21 @@ Les champs d'identification. Suggérés depuis la base via une liste de valeurs 
 jamais imposés.
 _Dans le code_ : `brand`, `model` et `colors` (un vélo peut en avoir plusieurs).
 
+## La comptabilité
+
+**Écriture** :
+Une opération enregistrée dans la compta de Paheko : une recette, une dépense, un virement…
+_Dans le code_ : `transaction`, le mot des adresses de Paheko.
+
+**Recette** :
+Une écriture qui fait entrer de l'argent dans l'association, par exemple la vente d'un vélo.
+_Dans le code_ : `income`.
+
+**Projet** :
+Le lieu auquel on rattache une écriture : Cité du Vélo ou Rue du Puits. Paheko l'affiche sous
+le nom « Projet (analytique) ».
+_Dans le code_ : `project`.
+
 ## Les logiciels tiers
 
 **Teable** :
