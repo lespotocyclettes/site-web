@@ -49,6 +49,16 @@ describe("waitQuerySelector", () => {
 		await expect(found).resolves.toBe(tyre);
 	});
 
+	it("renvoie un élément déjà là quand il se met à correspondre", async () => {
+		const tyre = addTyre("caché");
+		tyre.classList.add("hidden");
+
+		const found = waitQuerySelector(document, ".pneu:not(.hidden)");
+		tyre.classList.remove("hidden");
+
+		await expect(found).resolves.toBe(tyre);
+	});
+
 	it("renvoie null passé le délai", async () => {
 		await expect(
 			waitQuerySelector(document, ".pneu", { timeout: 20 }),

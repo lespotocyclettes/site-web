@@ -9,6 +9,9 @@ type Subscribe<T> = (listener: (value: T) => void) => Unsubscribe;
  * ceux qui apparaîtront. Les sites modernes construisent leur page petit à petit, un élément
  * peut donc arriver bien après le chargement.
  *
+ * Un élément déjà dans la page compte aussi s'il se met à correspondre, par exemple en perdant
+ * sa classe `hidden`. S'il cesse de correspondre puis recommence, il est signalé à nouveau.
+ *
  * Renvoie la fonction qui arrête la surveillance.
  */
 export function watchSelector<T extends Element = Element>(
@@ -50,7 +53,11 @@ export function waitQuerySelector<T extends Element = Element>(
  */
 const subscribeToMutations = refCounted<void>(function observeBody(emit) {
 	const observer = new MutationObserver(() => emit());
-	observer.observe(document.body, { childList: true, subtree: true });
+	observer.observe(document.body, {
+		attributes: true,
+		childList: true,
+		subtree: true,
+	});
 	return () => observer.disconnect();
 });
 
