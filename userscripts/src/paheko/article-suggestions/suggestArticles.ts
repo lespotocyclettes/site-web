@@ -118,7 +118,7 @@ function renderChips(
 
 function createChip(article: string, labelInput: HTMLInputElement) {
 	return createButton({
-		label: article,
+		label: `+ ${article}`,
 		title: `Ajouter « ${article} » au libellé`,
 		// Sans `focus()` sur le champ : il ouvrirait le clavier de l'iPad.
 		onClick() {
