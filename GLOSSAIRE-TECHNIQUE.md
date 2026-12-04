@@ -469,6 +469,10 @@ chercher les mises à jour (`@updateURL`).
 L'outil du navigateur qui prévient quand la page change : un élément ajouté, un autre
 retiré. `watchSelector` s'en sert pour repérer un élément qui arrive après le chargement.
 
+**Puce** :
+Un petit bouton qui propose une valeur toute prête. Dans la compta, toucher une puce ajoute
+son article au libellé. Dans le code : `chip`.
+
 **Préprod** :
 Une copie de Paheko faite pour les essais, à l'adresse `potocyclettes-preprod.paheko.cloud`.
 On y teste sans risque, puis on refait pour de vrai sur `potocyclettes.paheko.cloud`.

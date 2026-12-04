@@ -1,5 +1,11 @@
 import { defineUserScript } from "../lib/runUserScripts.ts";
-import { waitQuerySelector } from "../lib/watchSelector.ts";
+import { waitQuerySelector, watchSelector } from "../lib/watchSelector.ts";
+import { fetchAccountLabels } from "./article-suggestions/fetchAccountLabels.ts";
+import {
+	type Account,
+	articleSuggestionsStyles,
+	suggestArticles,
+} from "./article-suggestions/suggestArticles.ts";
 
 // La boîte à outils de Paheko, définie dans son fichier global.js.
 declare const g: {
@@ -21,6 +27,12 @@ const SELECTORS = {
 	incomeType: '[name="type"][value="1"]',
 	incomeFieldset: 'fieldset[data-types="t1"]',
 	incomeAccountButton: '[data-caption="Type de recette"]',
+	// Le champ caché que Paheko ajoute quand on choisit un « Type de recette », « de dépense »…
+	chosenAccount:
+		'fieldset[data-types]:not(.hidden) [data-caption^="Type de"] ~ .label input',
+	label: '[name="label"]',
+	// Son adresse porte l'identifiant de l'exercice en cours.
+	accountSelectorButton: '[data-name="lines[account_selector][]"]',
 	project: '[name="id_project"]',
 	projectLabel: 'label[for="f_id_project"]',
 	reference: '[name="reference"]',
@@ -35,6 +47,7 @@ const SELECTORS = {
 export default defineUserScript({
 	name: "compta-3000",
 	match: (url) => url.pathname === "/admin/acc/transactions/new.php",
+	styles: articleSuggestionsStyles,
 	async run() {
 		const isPrefilled = document.querySelector(SELECTORS.checkedType) !== null;
 		if (isPrefilled) return;
@@ -48,6 +61,7 @@ export default defineUserScript({
 		optionally(requireProject);
 		optionally(fillProject);
 		optionally(rememberProjectOnSubmit);
+		optionally(suggestArticlesOfChosenAccount);
 	},
 });
 
@@ -159,12 +173,63 @@ function rememberProjectOnSubmit() {
 	});
 }
 
+/** Propose sous le libellé les articles les plus fréquents du compte choisi. */
+function suggestArticlesOfChosenAccount() {
+	const labelInput = getElement<HTMLInputElement>(SELECTORS.label);
+	const yearId = getYearId();
+
+	const showArticlesOf = suggestArticles(labelInput, (accountId) =>
+		fetchAccountLabels({ accountId, yearId }),
+	);
+	function refresh() {
+		void showArticlesOf(getChosenAccount());
+	}
+
+	watchSelector(document, SELECTORS.chosenAccount, refresh);
+
+	// Un type dont aucun compte n'est choisi ne fait rien apparaître : `watchSelector` se tait.
+	const form = labelInput.form ?? fail("formulaire introuvable");
+	form.addEventListener("change", (event) => {
+		const isTypeChange =
+			event.target instanceof HTMLInputElement && event.target.name === "type";
+		if (isTypeChange) refresh();
+	});
+}
+
+/** Le compte du type d'écriture affiché, ou `null` si aucun n'est choisi. */
+function getChosenAccount(): Account | null {
+	const input = document.querySelector<HTMLInputElement>(
+		SELECTORS.chosenAccount,
+	);
+	if (!input) return null;
+
+	// Paheko écrit l'identifiant dans le nom du champ : `simple[1][credit][435]`.
+	const id =
+		input.name.match(/\[(\d+)\]$/)?.[1] ??
+		fail("identifiant du compte introuvable");
+	return { id, label: input.value };
+}
+
+function getYearId(): string {
+	const button = getElement<HTMLButtonElement>(SELECTORS.accountSelectorButton);
+	const yearId = new URL(button.value).searchParams.get("id_year");
+	return yearId ?? fail("exercice introuvable");
+}
+
 /** Lance une étape de confort : si elle échoue, les suivantes continuent. */
-function optionally(step: () => void) {
-	try {
-		step();
-	} catch (error) {
+function optionally(step: () => void): void;
+function optionally(step: () => Promise<void>): Promise<void>;
+function optionally(step: () => void | Promise<void>): void | Promise<void> {
+	const onError = (error: unknown) =>
 		console.warn(`[poto] compta-3000, étape ${step.name} ignorée :`, error);
+	try {
+		const result = step();
+		if (result instanceof Promise) {
+			return result.catch(onError);
+		}
+		return result;
+	} catch (error) {
+		onError(error);
 	}
 }
 

@@ -240,6 +240,11 @@ Le lieu auquel on rattache une écriture : Cité du Vélo ou Rue du Puits. Pahek
 le nom « Projet (analytique) ».
 _Dans le code_ : `project`.
 
+**Article** :
+Ce qu'on vend ou achète dans une écriture : un pneu, une chambre à air, un vélo… Une écriture peut en
+réunir plusieurs, séparés par « + » dans son libellé.
+_Dans le code_ : `article`.
+
 ## Les logiciels tiers
 
 **Teable** :
