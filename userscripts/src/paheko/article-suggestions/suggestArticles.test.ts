@@ -23,7 +23,9 @@ function getChips() {
 
 // `createButton` affiche « Chargement… » le temps de l'action : on attend qu'il ait fini.
 async function tapChip(article: string) {
-	const chip = getChips().find((button) => button.textContent === article);
+	const chip = getChips().find(
+		(button) => button.textContent === `+ ${article}`,
+	);
 	if (!chip) throw new Error(`pas de puce « ${article} »`);
 	chip.click();
 	await vi.waitFor(() => expect(chip.disabled).toBe(false));
@@ -60,7 +62,7 @@ describe("suggestArticles", () => {
 		await showArticlesOf(SUPPLIES);
 
 		expect(fetchLabels.mock.calls).toEqual([["1"], ["435"]]);
-		expect(getChips().map((chip) => chip.textContent)).toEqual(["rustines"]);
+		expect(getChips().map((chip) => chip.textContent)).toEqual(["+ rustines"]);
 	});
 
 	it("ne lit pas les comptes 75x, dont les libellés portent des noms", async () => {

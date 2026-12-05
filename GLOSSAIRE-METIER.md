@@ -245,6 +245,11 @@ Ce qu'on vend ou achète dans une écriture : un pneu, une chambre à air, un v�
 réunir plusieurs, séparés par « + » dans son libellé.
 _Dans le code_ : `article`.
 
+**Compte d'encaissement** :
+Le compte où arrive l'argent d'une recette : la caisse, le compte courant, les chèques à
+encaisser. Paheko propose d'abord ses « comptes favoris et usuels ».
+_Dans le code_ : `paymentAccount`.
+
 ## Les logiciels tiers
 
 **Teable** :

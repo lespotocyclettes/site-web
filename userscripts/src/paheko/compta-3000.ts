@@ -1,6 +1,11 @@
 import { createButton } from "../lib/createButton.ts";
 import { defineUserScript } from "../lib/runUserScripts.ts";
 import { waitQuerySelector, watchSelector } from "../lib/watchSelector.ts";
+import { fetchBookmarkedAccounts } from "./account-chips/fetchBookmarkedAccounts.ts";
+import {
+	accountSuggestionsStyles,
+	suggestAccounts,
+} from "./account-chips/suggestAccounts.ts";
 import { fetchAccountLabels } from "./article-suggestions/fetchAccountLabels.ts";
 import {
 	type Account,
@@ -28,6 +33,7 @@ const SELECTORS = {
 	incomeType: '[name="type"][value="1"]',
 	incomeFieldset: 'fieldset[data-types="t1"]',
 	incomeAccountButton: '[data-caption="Type de recette"]',
+	paymentAccountButton: '[data-caption="Compte d\'encaissement"]',
 	// Le champ caché que Paheko ajoute quand on choisit un « Type de recette », « de dépense »…
 	chosenAccount:
 		'fieldset[data-types]:not(.hidden) [data-caption^="Type de"] ~ .label input',
@@ -50,7 +56,7 @@ const SELECTORS = {
 export default defineUserScript({
 	name: "compta-3000",
 	match: (url) => url.pathname === "/admin/acc/transactions/new.php",
-	styles: articleSuggestionsStyles,
+	styles: articleSuggestionsStyles + accountSuggestionsStyles,
 	async run() {
 		const isPrefilled = document.querySelector(SELECTORS.checkedType) !== null;
 		if (isPrefilled) return;
@@ -65,6 +71,7 @@ export default defineUserScript({
 		optionally(fillProject);
 		optionally(rememberProjectOnSubmit);
 		optionally(suggestArticlesOfChosenAccount);
+		void optionally(suggestPaymentAccounts);
 		optionally(installAmountInputSpinner);
 	},
 });
@@ -91,11 +98,13 @@ async function selectIncomeType() {
 	)) ?? fail("le bloc « Recette » est resté masqué");
 }
 
-/** Remplit le compte comme le ferait la fenêtre « Sélectionner » de Paheko, sans l'ouvrir. */
-function selectIncomeAccount(account: { id: string; label: string }) {
-	const button = getElement(SELECTORS.incomeAccountButton);
+function selectIncomeAccount(account: Account) {
+	fillAccount(getElement(SELECTORS.incomeAccountButton), account);
+}
 
-	g.current_list_input = button.parentElement;
+/** Remplit le compte comme le ferait la fenêtre « Sélectionner » de Paheko, sans l'ouvrir. */
+function fillAccount(accountButton: Element, account: Account) {
+	g.current_list_input = accountButton.parentElement;
 	g.inputListSelected(account.id, account.label);
 }
 
@@ -198,6 +207,16 @@ function suggestArticlesOfChosenAccount() {
 			event.target instanceof HTMLInputElement && event.target.name === "type";
 		if (isTypeChange) refresh();
 	});
+}
+
+/** Propose sous « Compte d'encaissement » les « Comptes favoris et usuels » de Paheko. */
+async function suggestPaymentAccounts() {
+	const button = getElement<HTMLButtonElement>(SELECTORS.paymentAccountButton);
+	const showAccounts = suggestAccounts(button, (account) => {
+		fillAccount(button, account);
+	});
+
+	showAccounts(await fetchBookmarkedAccounts(button.value));
 }
 
 /** Le compte du type d'écriture affiché, ou `null` si aucun n'est choisi. */

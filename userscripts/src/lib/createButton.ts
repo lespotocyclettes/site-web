@@ -26,6 +26,7 @@ export function createButton({
 	if (className) button.className = className;
 
 	button.addEventListener("click", async function runAction(event) {
+		button.disabled = true;
 		button.textContent = LOADING_LABEL;
 		try {
 			await onClick(event);
