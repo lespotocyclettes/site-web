@@ -11,12 +11,12 @@ const MAX_CHIPS = 8;
 
 // Adhésions et dons : leurs libellés portent des noms de personnes, à ne pas afficher.
 const PERSON_NAMES_ACCOUNT_PREFIX = "75";
-const SALES_OF_GOOD_ACCOUNT_NUMBER = "707";
+const GOODS_SALES_ACCOUNT_NUMBER = "707";
 
 /** Les articles proposés même sans historique, par numéro de compte. */
 const STARTER_ARTICLES_BY_ACCOUNT_NUMBER = new Map<string, readonly string[]>([
 	[
-		SALES_OF_GOOD_ACCOUNT_NUMBER,
+		GOODS_SALES_ACCOUNT_NUMBER,
 		[
 			"chambre à air",
 			"pneu",

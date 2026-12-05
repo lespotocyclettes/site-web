@@ -1,3 +1,4 @@
+import { createButton } from "../lib/createButton.ts";
 import { defineUserScript } from "../lib/runUserScripts.ts";
 import { waitQuerySelector, watchSelector } from "../lib/watchSelector.ts";
 import { fetchAccountLabels } from "./article-suggestions/fetchAccountLabels.ts";
@@ -38,6 +39,8 @@ const SELECTORS = {
 	reference: '[name="reference"]',
 	referenceLabel: 'label[for="f_reference"]',
 	referenceHelp: "#help_f_reference",
+
+	amountInput: "#f_amount",
 };
 
 /*
@@ -62,6 +65,7 @@ export default defineUserScript({
 		optionally(fillProject);
 		optionally(rememberProjectOnSubmit);
 		optionally(suggestArticlesOfChosenAccount);
+		optionally(installAmountInputSpinner);
 	},
 });
 
@@ -214,6 +218,34 @@ function getYearId(): string {
 	const button = getElement<HTMLButtonElement>(SELECTORS.accountSelectorButton);
 	const yearId = new URL(button.value).searchParams.get("id_year");
 	return yearId ?? fail("exercice introuvable");
+}
+
+/** Ajoute des boutons "+" et "-" à côté de l'input du prix */
+function installAmountInputSpinner() {
+	const input = getElement<HTMLInputElement>(SELECTORS.amountInput);
+
+	const plusButton = createButton({
+		label: "+",
+		title: "Ajouter 1€",
+		onClick() {
+			const currentValue = Number.parseFloat(input.value) || 0;
+			const nextValue = currentValue + 1;
+			input.value = String(nextValue);
+		},
+	});
+
+	const minusButton = createButton({
+		label: "-",
+		title: "retirer 1€",
+		onClick() {
+			const currentValue = Number.parseFloat(input.value) || 0;
+			const nextValue = Math.max(0, currentValue - 1);
+			input.value = String(nextValue);
+		},
+	});
+
+	input.before(minusButton);
+	input.after(plusButton);
 }
 
 /** Lance une étape de confort : si elle échoue, les suivantes continuent. */

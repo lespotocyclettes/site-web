@@ -26,16 +26,16 @@ export function createButton({
 	if (className) button.className = className;
 
 	button.addEventListener("click", async function runAction(event) {
-		button.disabled = true;
 		button.textContent = LOADING_LABEL;
 		try {
 			await onClick(event);
 			button.textContent = label;
-			button.disabled = false;
 		} catch (error) {
 			console.error(error);
 			button.textContent = ERROR_LABEL;
 			alert(`Une erreur est survenue (${error}).`);
+		} finally {
+			button.disabled = false;
 		}
 	});
 
