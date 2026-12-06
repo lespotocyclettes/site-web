@@ -24,8 +24,10 @@ const STARTER_ARTICLES_BY_ACCOUNT_NUMBER = new Map<string, readonly string[]>([
 			"sonnette",
 			"poignées",
 			"vélo",
-			"câble",
-			"gaine",
+			"câble de frein",
+			"câble de dérailleur",
+			"gaine de frein",
+			"gaine de dérailleur",
 			"patins de frein",
 		],
 	],
@@ -35,13 +37,19 @@ const STARTER_ARTICLES_BY_ACCOUNT_NUMBER = new Map<string, readonly string[]>([
 // arrivent.
 export const articleSuggestionsStyles = `
 .poto-article-suggestions {
-	min-height: calc(2 * (48px + 0.5rem));
-	margin-top: 0.5rem;
+	min-height: 48px + 0.5rem);
+	padding-top: 0.5rem;
+	gap: 0.5rem;
+	display: flex;
+	flex-direction: row;
+	flex-wrap: wrap;
+	max-width: 100%;
 }
 
 .poto-article-suggestions button {
 	min-height: 48px;
-	margin: 0 0.5rem 0.5rem 0;
+	white-space: no-wrap;
+	margin: 0;
 }
 `;
 

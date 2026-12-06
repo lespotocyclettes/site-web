@@ -64,7 +64,6 @@ export default defineUserScript({
 		await waitForPahekoInit();
 		await selectIncomeType();
 		optionally(collapseTypes);
-		optionally(collapseReference);
 		optionally(collapseOptionalDetails);
 		selectIncomeAccount(GOODS_SALES_ACCOUNT);
 		optionally(requireProject);
@@ -114,18 +113,6 @@ function collapseTypes() {
 		fail("bloc des types introuvable");
 
 	collapse([fieldset], "Changer de type d'écriture");
-}
-
-function collapseReference() {
-	const term =
-		getElement(SELECTORS.referenceLabel).closest("dt") ??
-		fail("libellé du numéro de pièce introuvable");
-	const field =
-		getElement(SELECTORS.reference).closest("dd") ??
-		fail("champ du numéro de pièce introuvable");
-	const help = getElement(SELECTORS.referenceHelp);
-
-	collapse([term, field, help], "Numéro de pièce comptable");
 }
 
 /** Replie le bloc « Détails facultatifs », sauf la liste qui contient le projet. */
