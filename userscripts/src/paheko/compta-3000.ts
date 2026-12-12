@@ -6,6 +6,7 @@ import {
 	accountSuggestionsStyles,
 	suggestAccounts,
 } from "./account-chips/suggestAccounts.ts";
+import { stepAmount } from "./amount-stepper/stepAmount.ts";
 import { fetchAccountLabels } from "./article-suggestions/fetchAccountLabels.ts";
 import {
 	type Account,
@@ -42,11 +43,7 @@ const SELECTORS = {
 	accountSelectorButton: '[data-name="lines[account_selector][]"]',
 	project: '[name="id_project"]',
 	projectLabel: 'label[for="f_id_project"]',
-	reference: '[name="reference"]',
-	referenceLabel: 'label[for="f_reference"]',
-	referenceHelp: "#help_f_reference",
-
-	amountInput: "#f_amount",
+	amount: '[name="amount"]',
 };
 
 /*
@@ -56,7 +53,10 @@ const SELECTORS = {
 export default defineUserScript({
 	name: "compta-3000",
 	match: (url) => url.pathname === "/admin/acc/transactions/new.php",
-	styles: articleSuggestionsStyles + accountSuggestionsStyles,
+	styles: `
+		${articleSuggestionsStyles}
+		${accountSuggestionsStyles}
+	`,
 	async run() {
 		const isPrefilled = document.querySelector(SELECTORS.checkedType) !== null;
 		if (isPrefilled) return;
@@ -64,7 +64,6 @@ export default defineUserScript({
 		await waitForPahekoInit();
 		await selectIncomeType();
 		optionally(collapseTypes);
-		optionally(collapseOptionalDetails);
 		selectIncomeAccount(GOODS_SALES_ACCOUNT);
 		optionally(requireProject);
 		optionally(fillProject);
@@ -113,23 +112,6 @@ function collapseTypes() {
 		fail("bloc des types introuvable");
 
 	collapse([fieldset], "Changer de type d'écriture");
-}
-
-/** Replie le bloc « Détails facultatifs », sauf la liste qui contient le projet. */
-function collapseOptionalDetails() {
-	const projectList =
-		getElement(SELECTORS.project).closest("dl") ??
-		fail("liste du projet introuvable");
-	const fieldset =
-		projectList.closest("fieldset") ??
-		fail("bloc des détails facultatifs introuvable");
-
-	const [firstList, ...otherLists] = [
-		...fieldset.querySelectorAll("dl"),
-	].filter((list) => list !== projectList);
-	if (!firstList) fail("aucun détail facultatif à replier");
-
-	collapse([firstList, ...otherLists], "Paiement, membres, remarques…");
 }
 
 function requireProject() {
@@ -226,27 +208,23 @@ function getYearId(): string {
 	return yearId ?? fail("exercice introuvable");
 }
 
-/** Ajoute des boutons "+" et "-" à côté de l'input du prix */
+/** Ajoute des boutons « + » et « - » de part et d'autre du champ « Montant ». */
 function installAmountInputSpinner() {
-	const input = getElement<HTMLInputElement>(SELECTORS.amountInput);
+	const input = getElement<HTMLInputElement>(SELECTORS.amount);
 
 	const plusButton = createButton({
 		label: "+",
-		title: "Ajouter 1€",
+		title: "Ajouter 1 €",
 		onClick() {
-			const currentValue = Number.parseFloat(input.value) || 0;
-			const nextValue = currentValue + 1;
-			input.value = String(nextValue);
+			input.value = stepAmount(input.value, 1);
 		},
 	});
 
 	const minusButton = createButton({
 		label: "-",
-		title: "retirer 1€",
+		title: "Retirer 1 €",
 		onClick() {
-			const currentValue = Number.parseFloat(input.value) || 0;
-			const nextValue = Math.max(0, currentValue - 1);
-			input.value = String(nextValue);
+			input.value = stepAmount(input.value, -1);
 		},
 	});
 

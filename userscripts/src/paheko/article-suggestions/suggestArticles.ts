@@ -7,7 +7,7 @@ import { rankArticles } from "./rankArticles.ts";
 /** Un compte de Paheko. Son libellé commence par son numéro : « 707 — Ventes de marchandises ». */
 export type Account = Readonly<{ id: string; label: string }>;
 
-const MAX_CHIPS = 8;
+const MAX_CHIPS = 16;
 
 // Adhésions et dons : leurs libellés portent des noms de personnes, à ne pas afficher.
 const PERSON_NAMES_ACCOUNT_PREFIX = "75";
@@ -22,22 +22,20 @@ const STARTER_ARTICLES_BY_ACCOUNT_NUMBER = new Map<string, readonly string[]>([
 			"pneu",
 			"lumière",
 			"sonnette",
-			"poignées",
 			"vélo",
 			"câble de frein",
 			"câble de dérailleur",
 			"gaine de frein",
 			"gaine de dérailleur",
-			"patins de frein",
+			"paire de patin de frein",
 		],
 	],
 ]);
 
-// La hauteur de deux rangées est réservée d'avance : la page ne saute pas quand les puces
-// arrivent.
+// Une rangée est réservée d'avance : la page saute moins quand les puces arrivent.
 export const articleSuggestionsStyles = `
 .poto-article-suggestions {
-	min-height: 48px + 0.5rem);
+	min-height: calc(48px + 0.5rem);
 	padding-top: 0.5rem;
 	gap: 0.5rem;
 	display: flex;
@@ -48,7 +46,7 @@ export const articleSuggestionsStyles = `
 
 .poto-article-suggestions button {
 	min-height: 48px;
-	white-space: no-wrap;
+	white-space: nowrap;
 	margin: 0;
 }
 `;
