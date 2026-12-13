@@ -50,7 +50,7 @@ describe("suggestArticles", () => {
 		});
 		await showArticlesOf(SALES);
 
-		expect(getChips()).toHaveLength(11);
+		expect(getChips()).toHaveLength(10);
 	});
 
 	it("ne lit qu'une fois le journal de chaque compte", async () => {
@@ -91,7 +91,7 @@ describe("suggestArticles", () => {
 		answerSupplies(["rustines", "rustines"]);
 		await supplies;
 
-		expect(getChips()).toHaveLength(11);
+		expect(getChips()).toHaveLength(10);
 	});
 
 	it("retire les puces quand aucun compte n'est choisi", async () => {
