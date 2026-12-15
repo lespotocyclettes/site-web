@@ -1,11 +1,11 @@
 import { createButton } from "../lib/createButton.ts";
+import { createOptionally } from "../lib/createOptionally.ts";
+import { fail } from "../lib/fail.ts";
+import { getElement } from "../lib/getElement.ts";
 import { defineUserScript } from "../lib/runUserScripts.ts";
 import { waitQuerySelector, watchSelector } from "../lib/watchSelector.ts";
-import { fetchBookmarkedAccounts } from "./account-chips/fetchBookmarkedAccounts.ts";
-import {
-	accountSuggestionsStyles,
-	suggestAccounts,
-} from "./account-chips/suggestAccounts.ts";
+import { accountSuggestionsStyles } from "./account-chips/suggestAccounts.ts";
+import { suggestBookmarkedAccounts } from "./account-chips/suggestBookmarkedAccounts.ts";
 import { stepAmount } from "./amount-stepper/stepAmount.ts";
 import { fetchAccountLabels } from "./article-suggestions/fetchAccountLabels.ts";
 import {
@@ -13,21 +13,14 @@ import {
 	articleSuggestionsStyles,
 	suggestArticles,
 } from "./article-suggestions/suggestArticles.ts";
-
-// La boîte à outils de Paheko, définie dans son fichier global.js.
-declare const g: {
-	current_list_input: Element | null;
-	inputListSelected: (value: string, label: string) => void;
-};
+import { fillAccount } from "./fillAccount.ts";
+import { rememberProject } from "./project-memory.ts";
 
 // `id` est l'identifiant interne de Paheko, le même en préprod et en prod.
 const GOODS_SALES_ACCOUNT = {
 	id: "435",
 	label: "707 — Ventes de marchandises",
 };
-
-// Le projet se choisit à la première saisie : ce navigateur le repropose ensuite.
-const LAST_PROJECT_KEY = "preferences:transactions:id_project";
 
 const SELECTORS = {
 	checkedType: '[name="type"]:checked',
@@ -66,13 +59,14 @@ export default defineUserScript({
 		optionally(collapseTypes);
 		selectIncomeAccount(GOODS_SALES_ACCOUNT);
 		optionally(requireProject);
-		optionally(fillProject);
-		optionally(rememberProjectOnSubmit);
+		optionally(rememberProjectOfThisDevice);
 		optionally(suggestArticlesOfChosenAccount);
 		void optionally(suggestPaymentAccounts);
 		optionally(installAmountInputSpinner);
 	},
 });
+
+const optionally = createOptionally("compta-3000");
 
 /*
  * `data-disabled` ne veut pas dire « désactivé » : Paheko y note l'état d'origine du bouton
@@ -98,12 +92,6 @@ async function selectIncomeType() {
 
 function selectIncomeAccount(account: Account) {
 	fillAccount(getElement(SELECTORS.incomeAccountButton), account);
-}
-
-/** Remplit le compte comme le ferait la fenêtre « Sélectionner » de Paheko, sans l'ouvrir. */
-function fillAccount(accountButton: Element, account: Account) {
-	g.current_list_input = accountButton.parentElement;
-	g.inputListSelected(account.id, account.label);
 }
 
 function collapseTypes() {
@@ -135,24 +123,8 @@ function requireProject() {
 	legend.textContent = "Détails";
 }
 
-/** Choisit le dernier projet enregistré depuis ce navigateur, s'il y en a un. */
-function fillProject() {
-	const select = getElement<HTMLSelectElement>(SELECTORS.project);
-	if (select.value) return;
-
-	const lastProjectId = localStorage.getItem(LAST_PROJECT_KEY);
-	if (lastProjectId) {
-		select.value = lastProjectId;
-	}
-}
-
-function rememberProjectOnSubmit() {
-	const select = getElement<HTMLSelectElement>(SELECTORS.project);
-	const form = select.form ?? fail("formulaire introuvable");
-
-	form.addEventListener("submit", () => {
-		if (select.value) localStorage.setItem(LAST_PROJECT_KEY, select.value);
-	});
+function rememberProjectOfThisDevice() {
+	rememberProject(getElement<HTMLSelectElement>(SELECTORS.project));
 }
 
 /** Propose sous le libellé les articles les plus fréquents du compte choisi. */
@@ -180,12 +152,9 @@ function suggestArticlesOfChosenAccount() {
 
 /** Propose sous « Compte d'encaissement » les « Comptes favoris et usuels » de Paheko. */
 async function suggestPaymentAccounts() {
-	const button = getElement<HTMLButtonElement>(SELECTORS.paymentAccountButton);
-	const showAccounts = suggestAccounts(button, (account) => {
-		fillAccount(button, account);
-	});
-
-	showAccounts(await fetchBookmarkedAccounts(button.value));
+	await suggestBookmarkedAccounts(
+		getElement<HTMLButtonElement>(SELECTORS.paymentAccountButton),
+	);
 }
 
 /** Le compte du type d'écriture affiché, ou `null` si aucun n'est choisi. */
@@ -232,23 +201,6 @@ function installAmountInputSpinner() {
 	input.after(plusButton);
 }
 
-/** Lance une étape de confort : si elle échoue, les suivantes continuent. */
-function optionally(step: () => void): void;
-function optionally(step: () => Promise<void>): Promise<void>;
-function optionally(step: () => void | Promise<void>): void | Promise<void> {
-	const onError = (error: unknown) =>
-		console.warn(`[poto] compta-3000, étape ${step.name} ignorée :`, error);
-	try {
-		const result = step();
-		if (result instanceof Promise) {
-			return result.catch(onError);
-		}
-		return result;
-	} catch (error) {
-		onError(error);
-	}
-}
-
 /** Replie des éléments voisins sous un titre, à la place du premier. */
 function collapse(elements: [Element, ...Element[]], title: string) {
 	const summary = document.createElement("summary");
@@ -257,12 +209,4 @@ function collapse(elements: [Element, ...Element[]], title: string) {
 	const details = document.createElement("details");
 	elements[0].before(details);
 	details.append(summary, ...elements);
-}
-
-function getElement<T extends Element = Element>(selector: string): T {
-	return document.querySelector<T>(selector) ?? fail(`${selector} introuvable`);
-}
-
-function fail(message: string): never {
-	throw new Error(message);
 }
