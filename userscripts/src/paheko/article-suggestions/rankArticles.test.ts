@@ -56,7 +56,7 @@ describe("rankArticles", () => {
 	});
 
 	it("retire la quantité, mais garde les dimensions", () => {
-		const labels = ["2 pneus 700x25, 1 rustine", "pneu 700x25 + 3 rustines"];
+		const labels = ["2x pneus 700x25, 1 rustine", "pneu 700x25 + 3 rustines"];
 
 		expect(rankArticles(labels, { starterArticles: [], limit: 8 })).toEqual([
 			"pneus 700x25",

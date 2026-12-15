@@ -39,7 +39,7 @@ describe("suggestArticles", () => {
 		await tapChip("pneu");
 		await tapChip("pneu");
 
-		expect(input.value).toBe("antivol + 2 pneu");
+		expect(input.value).toBe("antivol + 2x pneu");
 	});
 
 	it("propose la liste de départ quand le journal est illisible", async () => {

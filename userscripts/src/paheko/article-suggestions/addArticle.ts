@@ -1,11 +1,15 @@
-import { ARTICLE_SEPARATOR, articleToKey } from "./rankArticles.ts";
+import {
+	ARTICLE_SEPARATOR,
+	articleToKey,
+	COUNT_PREFIX,
+} from "./rankArticles.ts";
 
 // Les parenthèses gardent les séparateurs dans le découpage, pour les recopier tels quels.
 const SEPARATOR_KEPT = new RegExp(`(${ARTICLE_SEPARATOR.source})`);
 
 /**
- * Compte l'article s'il est déjà écrit, sinon l'ajoute avec « + » : « pneu + vélo » et
- * « vélo » donnent « pneu + 2 vélo ». Le reste du libellé est recopié tel quel.
+ * Compte l'article s'il est déjà écrit, sinon l'ajoute avec « + » : « 1x pneu + 1x vélo » et
+ * « vélo » donnent « 1x pneu + 2x vélo ». Le reste du libellé est recopié tel quel.
  */
 export function addArticle(label: string, article: string): string {
 	const parts = label.split(SEPARATOR_KEPT);
@@ -26,26 +30,27 @@ function isSameArticle(typed: string, article: string): boolean {
 	return articleToKey(typed) === articleToKey(article);
 }
 
-/** « 2 vélo » compte 2 vélos, « vélo » seul en compte 1. */
+/** « 2x vélo » et « 2 vélo » comptent 2 vélos, « vélo » seul en compte 1. */
 function readCountedArticle(part: string): { count: number; article: string } {
 	const typed = part.trim();
-	const [, count, article] = typed.match(/^(\d+)\s+(.+)$/) ?? [];
-	if (!count || !article) return { count: 1, article: typed };
+	const [prefix, count] = typed.match(COUNT_PREFIX) ?? [];
+	if (!prefix || !count) return { count: 1, article: typed };
 
-	return { count: Number(count), article };
+	return { count: Number(count), article: typed.slice(prefix.length) };
 }
 
-/** « vélo » devient « 2 vélo », « 2 Vélo » devient « 3 Vélo » : l'écriture tapée reste. */
+/** « vélo » devient « 2x vélo », « 2 Vélo » devient « 3x Vélo » : l'article garde son écriture. */
 function incrementCount(part: string): string {
 	const typed = part.trim();
 	const { count, article } = readCountedArticle(typed);
-	return part.replace(typed, `${count + 1} ${article}`);
+	return part.replace(typed, `${count + 1}x ${article}`);
 }
 
 function appendArticle(label: string, article: string): string {
 	const typed = label.trim();
-	if (typed === "") return article;
+	const counted = `1x ${article}`;
+	if (typed === "") return counted;
 
 	const isWaitingForArticle = typed.endsWith("+");
-	return isWaitingForArticle ? `${typed} ${article}` : `${typed} + ${article}`;
+	return isWaitingForArticle ? `${typed} ${counted}` : `${typed} + ${counted}`;
 }

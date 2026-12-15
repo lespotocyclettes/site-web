@@ -7,6 +7,9 @@ type RankOptions = Readonly<{
 /** Ce qui sépare deux articles dans un libellé : « pneu + câble », « pneu, câble ». */
 export const ARTICLE_SEPARATOR = /\+|,\s/;
 
+/** La quantité devant un article : « 2 pneu », « 2x pneu », « 2 x pneu ». */
+export const COUNT_PREFIX = /^(\d+)(?:\s*x)?\s+/i;
+
 // En dessous, un article hors de la liste de départ peut être une faute de frappe, une
 // référence de vélo ou un nom de personne.
 const MIN_USES = 2;
@@ -44,7 +47,7 @@ function splitArticles(label: string): string[] {
 	return label
 		.replace(/^\s*vente\s+/i, "")
 		.split(ARTICLE_SEPARATOR)
-		.map((part) => part.trim().replace(/^\d+\s+/, ""))
+		.map((part) => part.trim().replace(COUNT_PREFIX, ""))
 		.filter((article) => article !== "");
 }
 
