@@ -3,13 +3,20 @@ import { getElement } from "../lib/getElement.ts";
 import { defineUserScript } from "../lib/runUserScripts.ts";
 import { accountSuggestionsStyles } from "./account-chips/suggestAccounts.ts";
 import { suggestBookmarkedAccounts } from "./account-chips/suggestBookmarkedAccounts.ts";
+import {
+	isMemberJustCreated,
+	markMemberCreation,
+} from "./just-created-member.ts";
 import { rememberProject } from "./project-memory.ts";
 
-// La fiche d'un membre, et la fenêtre « Inscrire à une activité » qu'elle ouvre par-dessus.
+// La création d'un membre, sa fiche, et la fenêtre « Inscrire à une activité » qu'elle ouvre
+// par-dessus.
+const NEW_MEMBER_PAGE_PATH = "/admin/users/new.php";
 const MEMBER_PAGE_PATH = "/admin/users/details.php";
 const SUBSCRIBE_PAGE_PATH = "/admin/services/user/subscribe.php";
 
 const SELECTORS = {
+	memberCreationForm: `form[action="${NEW_MEMBER_PAGE_PATH}"]`,
 	subscribeLink: `a[href*="${SUBSCRIBE_PAGE_PATH}"]`,
 	paymentAccountButton: '[data-caption="Compte de règlement"]',
 	project: '[name="id_project"]',
@@ -22,12 +29,39 @@ const SELECTORS = {
 export default defineUserScript({
 	name: "adhesion-3000",
 	match: (url) => {
-		return [MEMBER_PAGE_PATH, SUBSCRIBE_PAGE_PATH].includes(url.pathname);
+		return [
+			NEW_MEMBER_PAGE_PATH,
+			MEMBER_PAGE_PATH,
+			SUBSCRIBE_PAGE_PATH,
+		].includes(url.pathname);
 	},
 	styles: `
 		${accountSuggestionsStyles}
+
+		/* Le bouton grossit, puis s'enfonce comme sous un doigt. */
+		@keyframes poto-press-reminder {
+			40% {
+				transform: scale(1.08);
+				box-shadow: 0 0 0 8px rgba(var(--gSecondColor), 0.4);
+			}
+			80% {
+				transform: scale(1);
+			}
+			100% {
+				transform: scale(0.94);
+			}
+		}
+
+		.poto-press-reminder {
+			animation: poto-press-reminder 500ms ease-in-out;
+		}
 	`,
 	run() {
+		if (location.pathname === NEW_MEMBER_PAGE_PATH) {
+			optionally(markCreationOnSubmit);
+			return;
+		}
+
 		if (location.pathname === MEMBER_PAGE_PATH) {
 			optionally(highlightSubscribeLink);
 			return;
@@ -40,9 +74,33 @@ export default defineUserScript({
 
 const optionally = createOptionally("adhesion-3000");
 
-/** Donne à « Inscrire à une activité » l'allure du bouton principal de Paheko. */
+function markCreationOnSubmit() {
+	markMemberCreation(getElement<HTMLFormElement>(SELECTORS.memberCreationForm));
+}
+
+/**
+ * Donne à « Inscrire à une activité » l'allure du bouton principal de Paheko. Après la création
+ * du membre, le bouton s'anime puis s'ouvre : les bénévoles le retrouveront à la réadhésion.
+ */
 function highlightSubscribeLink() {
-	getElement(SELECTORS.subscribeLink).classList.add("main");
+	const link = getElement<HTMLAnchorElement>(SELECTORS.subscribeLink);
+	link.classList.add("main");
+
+	if (isMemberJustCreated()) remindThenOpen(link);
+}
+
+/** Le réglage « moins d'animations » de l'appareil passe l'animation, pas l'ouverture. */
+function remindThenOpen(link: HTMLAnchorElement) {
+	const prefersReducedMotion = matchMedia(
+		"(prefers-reduced-motion: reduce)",
+	).matches;
+	if (prefersReducedMotion) {
+		link.click();
+		return;
+	}
+
+	link.addEventListener("animationend", () => link.click(), { once: true });
+	link.classList.add("poto-press-reminder");
 }
 
 function rememberProjectOfThisDevice() {
