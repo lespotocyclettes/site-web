@@ -5,7 +5,7 @@ import { defineUserScript } from "../lib/runUserScripts.ts";
  * des champs pleine largeur, moins de retraits qui gênent la lecture sur un petit écran.
  */
 export default defineUserScript({
-	name: "global-styles",
+	name: "paheko-styles",
 	// L'administration seulement : le site public de l'association est servi au même endroit.
 	match: (url) =>
 		url.hostname.endsWith(".paheko.cloud") &&
