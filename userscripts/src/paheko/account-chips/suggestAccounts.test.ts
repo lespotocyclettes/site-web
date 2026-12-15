@@ -1,7 +1,7 @@
 import { afterEach, expect, it, vi } from "vitest";
 import { suggestAccounts } from "./suggestAccounts.ts";
 
-const BANK = { id: "545", label: "512A — Compte courant" };
+const CARD = { id: "547", label: "5115 – Cartes bancaires à encaisser" };
 const SAVINGS = { id: "546", label: "512B — Livret" };
 
 afterEach(() => {
@@ -20,7 +20,7 @@ it("nomme chaque puce par son alias, sinon par son nom Paheko, et la toucher cho
 	const selectAccount = vi.fn();
 	const accountButton = addAccountButton();
 
-	suggestAccounts(accountButton, selectAccount)([BANK, SAVINGS]);
+	suggestAccounts(accountButton, selectAccount)([CARD, SAVINGS]);
 	const chips = [
 		...document.querySelectorAll(".poto-account-suggestions button"),
 	];

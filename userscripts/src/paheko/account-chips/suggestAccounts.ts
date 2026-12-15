@@ -44,17 +44,20 @@ export function suggestAccounts(
 
 /** Les mots de l'atelier pour les comptes de règlement, par numéro de compte. */
 const ACCOUNT_ALIASES_BY_NUMBER = new Map([
-	["512A", "CB"],
 	["530", "Caisse"],
 	["5112", "Chèque"],
+	["5115", "CB"],
 ]);
 
+// Le numéro, un tiret (long, court ou simple), puis le nom : « 530 — Caisse ».
+const ACCOUNT_LABEL = /^(\S+)\s+[—–-]\s+(.+)$/;
+
 /**
- * « 512A — Compte courant » donne son alias, « CB » ; un compte sans alias garde son nom sans
+ * « 530 — Caisse » donne son alias, « Caisse » ; un compte sans alias garde son nom sans
  * numéro. Paheko affiche déjà le libellé entier une fois le compte choisi.
  */
 function getAccountName(account: Account): string {
-	const [accountNumber = "", pahekoName = account.label] =
-		account.label.split(" — ");
+	const [, accountNumber = "", pahekoName = account.label] =
+		account.label.match(ACCOUNT_LABEL) ?? [];
 	return ACCOUNT_ALIASES_BY_NUMBER.get(accountNumber) ?? pahekoName;
 }
