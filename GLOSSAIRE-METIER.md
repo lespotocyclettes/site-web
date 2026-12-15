@@ -34,6 +34,12 @@ Une personne membre de l'association. Les adhérents viennent réparer leur vél
 permanences, et élisent le Conseil en assemblée générale.
 _Éviter_ : « client ».
 
+**Numéro de membre** :
+L'identifiant d'un adhérent dans Paheko, au format `AAMMJJNN` : la date de création suivie
+du rang du membre dans la journée. Par exemple `26121601` pour le premier membre créé le
+16 décembre 2026. Même logique que la référence d'un vélo.
+_Dans le code_ : `memberNumber`.
+
 **Bénévole** :
 Une personne qui donne de son temps à l'association, notamment pour aider les adhérents
 pendant les permanences. C'est aussi elle qui se sert de nos outils numériques.

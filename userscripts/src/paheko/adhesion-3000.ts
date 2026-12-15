@@ -7,6 +7,7 @@ import {
 	isMemberJustCreated,
 	markMemberCreation,
 } from "./just-created-member.ts";
+import { nextMemberNumber } from "./memberNumber.ts";
 import { rememberProject } from "./project-memory.ts";
 
 // La création d'un membre, sa fiche, et la fenêtre « Inscrire à une activité » qu'elle ouvre
@@ -17,6 +18,7 @@ const SUBSCRIBE_PAGE_PATH = "/admin/services/user/subscribe.php";
 
 const SELECTORS = {
 	memberCreationForm: `form[action="${NEW_MEMBER_PAGE_PATH}"]`,
+	memberNumber: '[name="numero"]',
 	subscribeLink: `a[href*="${SUBSCRIBE_PAGE_PATH}"]`,
 	paymentAccountButton: '[data-caption="Compte de règlement"]',
 	project: '[name="id_project"]',
@@ -58,6 +60,7 @@ export default defineUserScript({
 	`,
 	run() {
 		if (location.pathname === NEW_MEMBER_PAGE_PATH) {
+			optionally(fillMemberNumber);
 			optionally(markCreationOnSubmit);
 			return;
 		}
@@ -73,6 +76,12 @@ export default defineUserScript({
 });
 
 const optionally = createOptionally("adhesion-3000");
+
+/** Remplace la proposition de Paheko par le numéro du jour, à la convention de l'association. */
+function fillMemberNumber() {
+	const input = getElement<HTMLInputElement>(SELECTORS.memberNumber);
+	input.value = nextMemberNumber(input.value, new Date());
+}
 
 function markCreationOnSubmit() {
 	markMemberCreation(getElement<HTMLFormElement>(SELECTORS.memberCreationForm));
