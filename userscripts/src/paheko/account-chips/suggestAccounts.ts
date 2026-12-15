@@ -42,7 +42,19 @@ export function suggestAccounts(
 	};
 }
 
-/** « 530 — Caisse » donne « Caisse » : Paheko affiche déjà le libellé entier une fois choisi. */
+/** Les mots de l'atelier pour les comptes de règlement, par numéro de compte. */
+const ACCOUNT_ALIASES_BY_NUMBER = new Map([
+	["512A", "CB"],
+	["530", "Caisse"],
+	["5112", "Chèque"],
+]);
+
+/**
+ * « 512A — Compte courant » donne son alias, « CB » ; un compte sans alias garde son nom sans
+ * numéro. Paheko affiche déjà le libellé entier une fois le compte choisi.
+ */
 function getAccountName(account: Account): string {
-	return account.label.replace(/^\S+\s+—\s+/, "");
+	const [accountNumber = "", pahekoName = account.label] =
+		account.label.split(" — ");
+	return ACCOUNT_ALIASES_BY_NUMBER.get(accountNumber) ?? pahekoName;
 }

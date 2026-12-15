@@ -1,8 +1,8 @@
 import { afterEach, expect, it, vi } from "vitest";
 import { suggestAccounts } from "./suggestAccounts.ts";
 
-const CASH = { id: "250", label: "530 — Caisse" };
-const CHECKS = { id: "243", label: "5112 — Chèques à encaisser" };
+const BANK = { id: "545", label: "512A — Compte courant" };
+const SAVINGS = { id: "546", label: "512B — Livret" };
 
 afterEach(() => {
 	document.body.innerHTML = "";
@@ -16,17 +16,17 @@ function addAccountButton() {
 	return button;
 }
 
-it("nomme chaque puce sans son numéro, et la toucher choisit le compte", () => {
+it("nomme chaque puce par son alias, sinon par son nom Paheko, et la toucher choisit le compte", () => {
 	const selectAccount = vi.fn();
 	const accountButton = addAccountButton();
 
-	suggestAccounts(accountButton, selectAccount)([CASH, CHECKS]);
+	suggestAccounts(accountButton, selectAccount)([BANK, SAVINGS]);
 	const chips = [
 		...document.querySelectorAll(".poto-account-suggestions button"),
 	];
 	const names = chips.map((chip) => chip.textContent);
 	chips[1]?.dispatchEvent(new MouseEvent("click"));
 
-	expect(names).toEqual(["Caisse", "Chèques à encaisser"]);
-	expect(selectAccount).toHaveBeenCalledWith(CHECKS);
+	expect(names).toEqual(["CB", "Livret"]);
+	expect(selectAccount).toHaveBeenCalledWith(SAVINGS);
 });
