@@ -2,6 +2,7 @@ import caritasHiberne from "./demo/caritas-hiberne.ts";
 import modeCambouis from "./demo/mode-cambouis.ts";
 import tarifsEnChambresAAir from "./demo/tarifs-en-chambres-a-air.ts";
 import { startBundle } from "./lib/startBundle.ts";
+import adhesion3000 from "./paheko/adhesion-3000.ts";
 import bandeauPreprod from "./paheko/bandeau-preprod.ts";
 import compta3000 from "./paheko/compta-3000.ts";
 import pahekoStyles from "./paheko/paheko-styles.ts";
@@ -19,4 +20,10 @@ const demo =
 		? [modeCambouis, tarifsEnChambresAAir, caritasHiberne]
 		: [];
 
-void startBundle([bandeauPreprod, compta3000, pahekoStyles, ...demo]);
+void startBundle([
+	bandeauPreprod,
+	compta3000,
+	adhesion3000,
+	pahekoStyles,
+	...demo,
+]);

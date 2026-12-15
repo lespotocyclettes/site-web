@@ -247,7 +247,9 @@ _Dans le code_ : `article`.
 
 **Compte d'encaissement** :
 Le compte où arrive l'argent d'une recette : la caisse, le compte courant, les chèques à
-encaisser. Paheko propose d'abord ses « comptes favoris et usuels ».
+encaisser. Paheko propose d'abord ses « comptes favoris et usuels ». À l'inscription d'un
+membre, Paheko l'appelle « Compte de règlement ». À l'atelier, on dit « CB », « Caisse »,
+« Chèque ».
 _Dans le code_ : `paymentAccount`.
 
 ## Les logiciels tiers
