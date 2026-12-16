@@ -6,14 +6,16 @@ const TODAY = new Date(2026, 11, 16);
 
 it.each([
 	// [proposition de Paheko, numéro écrit]
-	["26121603", "26121603"],
-	["26013112", "26121601"],
-	["", "26121601"],
-	["2612160", "26121601"],
+	["2026121603", "2026121603"],
+	["2026013112", "2026121601"],
+	["", "2026121601"],
+	["202612160", "2026121601"],
+	// L'ancien format, à 8 chiffres : il ne compte plus comme un rang du jour.
+	["26121603", "2026121601"],
 ])("Paheko propose « %s », on écrit %s", (pahekoSuggestion, expected) => {
 	expect(nextMemberNumber(pahekoSuggestion, TODAY)).toBe(expected);
 });
 
 it("écrit le mois et le jour sur deux chiffres", () => {
-	expect(nextMemberNumber("", new Date(2027, 0, 5))).toBe("27010501");
+	expect(nextMemberNumber("", new Date(2027, 0, 5))).toBe("2027010501");
 });

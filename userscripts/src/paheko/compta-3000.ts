@@ -183,7 +183,7 @@ function getYearId(): string {
 }
 
 /**
- * Numérote la vente : `VTE-261216-1432`, le jour de l'écriture et l'heure de la saisie. Une
+ * Numérote la vente : `20261216-VTE-1432`, le jour de l'écriture et l'heure de la saisie. Une
  * écriture qui n'est pas une recette n'est pas une vente : sa pièce se vide.
  */
 function prefillSaleReference() {

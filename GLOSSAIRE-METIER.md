@@ -35,9 +35,10 @@ permanences, et élisent le Conseil en assemblée générale.
 _Éviter_ : « client ».
 
 **Numéro de membre** :
-L'identifiant d'un adhérent dans Paheko, au format `AAMMJJNN` : la date de création suivie
-du rang du membre dans la journée. Par exemple `26121601` pour le premier membre créé le
-16 décembre 2026. Même logique que la référence d'un vélo.
+L'identifiant d'un adhérent dans Paheko, au format `AAAAMMJJNN` : la date de création
+suivie du rang du membre dans la journée. Par exemple `2026121601` pour le premier membre
+créé le 16 décembre 2026. Même logique que la référence d'un vélo. Les membres créés avant
+décembre 2026 gardent leur numéro à 8 chiffres (`AAMMJJNN`).
 _Dans le code_ : `memberNumber`.
 
 **Bénévole** :
@@ -239,9 +240,9 @@ _Dans le code_ : `transaction`, le mot des adresses de Paheko.
 
 **Numéro de pièce** :
 Le numéro du justificatif d'une écriture, que Paheko appelle « Numéro de pièce comptable ».
-Le type, le jour, puis ce qui distingue la pièce : `ADH-261216-26121601` pour l'adhésion du
-membre 26121601 payée le 16 décembre 2026, `VTE-261216-1432` pour une vente saisie ce jour-là
-à 14 h 32.
+Le jour, le type, puis ce qui distingue la pièce : `20261216-ADH-2026121601` pour
+l'adhésion du membre 2026121601 payée le 16 décembre 2026, `20261216-VTE-1432` pour une
+vente saisie ce jour-là à 14 h 32.
 _Éviter_ : « référence », réservé à l'identifiant d'un vélo.
 _Dans le code_ : `accountingReference` (le champ de Paheko s'appelle `reference`).
 

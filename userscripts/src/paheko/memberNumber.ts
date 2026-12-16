@@ -1,7 +1,9 @@
 import { toDayPrefix } from "./dayPrefix.ts";
 
-// La convention de l'association : `AAMMJJNN`, la date de création puis le rang du membre
-// dans la journée. `26121601` est le premier membre créé le 16 décembre 2026.
+// La convention de l'association : `AAAAMMJJNN`, la date de création puis le rang du membre
+// dans la journée. `2026121601` est le premier membre créé le 16 décembre 2026. Les anciens
+// numéros à 8 chiffres (`AAMMJJNN`) restent en place : plus petits, ils ne gênent pas la
+// proposition de Paheko.
 const FIRST_OF_THE_DAY = "01";
 
 /**

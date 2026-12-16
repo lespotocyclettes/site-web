@@ -123,7 +123,7 @@ function rememberProjectOfThisDevice() {
 	rememberProject(getElement<HTMLSelectElement>(SELECTORS.project));
 }
 
-/** Numérote l'adhésion : `ADH-261216-26121601`, le jour du paiement et le numéro de membre. */
+/** Numérote l'adhésion : `20261216-ADH-2026121601`, le jour du paiement et le numéro de membre. */
 async function prefillMembershipReference() {
 	const userId =
 		new URL(location.href).searchParams.get("user") ??
