@@ -6,6 +6,7 @@ import { defineUserScript } from "../lib/runUserScripts.ts";
 import { waitQuerySelector, watchSelector } from "../lib/watchSelector.ts";
 import { accountSuggestionsStyles } from "./account-chips/suggestAccounts.ts";
 import { suggestBookmarkedAccounts } from "./account-chips/suggestBookmarkedAccounts.ts";
+import { saleReference } from "./accountingReference.ts";
 import { stepAmount } from "./amount-stepper/stepAmount.ts";
 import { fetchAccountLabels } from "./article-suggestions/fetchAccountLabels.ts";
 import {
@@ -14,6 +15,7 @@ import {
 	suggestArticles,
 } from "./article-suggestions/suggestArticles.ts";
 import { fillAccount } from "./fillAccount.ts";
+import { prefillReference } from "./prefillReference.ts";
 import { rememberProject } from "./project-memory.ts";
 
 // `id` est l'identifiant interne de Paheko, le même en préprod et en prod.
@@ -37,6 +39,8 @@ const SELECTORS = {
 	project: '[name="id_project"]',
 	projectLabel: 'label[for="f_id_project"]',
 	amount: '[name="amount"]',
+	date: '[name="date"]',
+	reference: '[name="reference"]',
 };
 
 /*
@@ -63,6 +67,7 @@ export default defineUserScript({
 		optionally(suggestArticlesOfChosenAccount);
 		void optionally(suggestPaymentAccounts);
 		optionally(installAmountInputSpinner);
+		optionally(prefillSaleReference);
 	},
 });
 
@@ -175,6 +180,30 @@ function getYearId(): string {
 	const button = getElement<HTMLButtonElement>(SELECTORS.accountSelectorButton);
 	const yearId = new URL(button.value).searchParams.get("id_year");
 	return yearId ?? fail("exercice introuvable");
+}
+
+/**
+ * Numérote la vente : `VTE-261216-1432`, le jour de l'écriture et l'heure de la saisie. Une
+ * écriture qui n'est pas une recette n'est pas une vente : sa pièce se vide.
+ */
+function prefillSaleReference() {
+	const incomeType = getElement<HTMLInputElement>(SELECTORS.incomeType);
+	const refresh = prefillReference(
+		getElement<HTMLInputElement>(SELECTORS.reference),
+		getElement<HTMLInputElement>(SELECTORS.date),
+		(entryDate) => {
+			return incomeType.checked
+				? saleReference(entryDate, new Date())
+				: undefined;
+		},
+	);
+
+	const form = incomeType.form ?? fail("formulaire introuvable");
+	form.addEventListener("change", (event) => {
+		const isTypeChange =
+			event.target instanceof HTMLInputElement && event.target.name === "type";
+		if (isTypeChange) refresh();
+	});
 }
 
 /** Ajoute des boutons « + » et « - » de part et d'autre du champ « Montant ». */

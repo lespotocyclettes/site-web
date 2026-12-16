@@ -1,13 +1,17 @@
 import { createOptionally } from "../lib/createOptionally.ts";
+import { fail } from "../lib/fail.ts";
 import { getElement } from "../lib/getElement.ts";
 import { defineUserScript } from "../lib/runUserScripts.ts";
 import { accountSuggestionsStyles } from "./account-chips/suggestAccounts.ts";
 import { suggestBookmarkedAccounts } from "./account-chips/suggestBookmarkedAccounts.ts";
+import { membershipReference } from "./accountingReference.ts";
+import { fetchMemberNumber } from "./fetchMemberNumber.ts";
 import {
 	isMemberJustCreated,
 	markMemberCreation,
 } from "./just-created-member.ts";
 import { nextMemberNumber } from "./memberNumber.ts";
+import { prefillReference } from "./prefillReference.ts";
 import { rememberProject } from "./project-memory.ts";
 
 // La création d'un membre, sa fiche, et la fenêtre « Inscrire à une activité » qu'elle ouvre
@@ -22,6 +26,8 @@ const SELECTORS = {
 	subscribeLink: `a[href*="${SUBSCRIBE_PAGE_PATH}"]`,
 	paymentAccountButton: '[data-caption="Compte de règlement"]',
 	project: '[name="id_project"]',
+	paymentDate: '[name="date"]',
+	reference: '[name="reference"]',
 };
 
 /*
@@ -72,6 +78,7 @@ export default defineUserScript({
 
 		optionally(rememberProjectOfThisDevice);
 		void optionally(suggestPaymentAccounts);
+		void optionally(prefillMembershipReference);
 	},
 });
 
@@ -114,6 +121,20 @@ function remindThenOpen(link: HTMLAnchorElement) {
 
 function rememberProjectOfThisDevice() {
 	rememberProject(getElement<HTMLSelectElement>(SELECTORS.project));
+}
+
+/** Numérote l'adhésion : `ADH-261216-26121601`, le jour du paiement et le numéro de membre. */
+async function prefillMembershipReference() {
+	const userId =
+		new URL(location.href).searchParams.get("user") ??
+		fail("identifiant du membre absent de l'adresse");
+	const memberNumber = await fetchMemberNumber(userId);
+
+	prefillReference(
+		getElement<HTMLInputElement>(SELECTORS.reference),
+		getElement<HTMLInputElement>(SELECTORS.paymentDate),
+		(paymentDate) => membershipReference(paymentDate, memberNumber),
+	);
 }
 
 /** Propose sous « Compte de règlement » les « Comptes favoris et usuels » de Paheko. */

@@ -237,6 +237,14 @@ _Dans le code_ : `brand`, `model` et `colors` (un vélo peut en avoir plusieurs)
 Une opération enregistrée dans la compta de Paheko : une recette, une dépense, un virement…
 _Dans le code_ : `transaction`, le mot des adresses de Paheko.
 
+**Numéro de pièce** :
+Le numéro du justificatif d'une écriture, que Paheko appelle « Numéro de pièce comptable ».
+Le type, le jour, puis ce qui distingue la pièce : `ADH-261216-26121601` pour l'adhésion du
+membre 26121601 payée le 16 décembre 2026, `VTE-261216-1432` pour une vente saisie ce jour-là
+à 14 h 32.
+_Éviter_ : « référence », réservé à l'identifiant d'un vélo.
+_Dans le code_ : `accountingReference` (le champ de Paheko s'appelle `reference`).
+
 **Recette** :
 Une écriture qui fait entrer de l'argent dans l'association, par exemple la vente d'un vélo.
 _Dans le code_ : `income`.
